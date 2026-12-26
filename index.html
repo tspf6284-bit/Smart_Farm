@@ -739,31 +739,26 @@
     function startPumpCycleLoop() {
       setInterval(() => {
         const now = Date.now();
-        const online = isWeatherOnline(latestRealtimeData);
         const relayOn = isRelayActuallyOn(latestRealtimeData);
 
-        if (!pumpConfig.enabled || !online) {
+        if (!pumpConfig.enabled) {
           updateTimerBadgeUI(null);
           return;
         }
 
         if (pumpCycleState === "WORKING") {
-          const remaining = pumpStateEndTime - now;
-          if (!relayOn || pumpStateEndTime <= 0 || remaining <= 0) {
-            pumpCycleState = "IDLE";
-            pumpStateEndTime = 0;
-            updateTimerBadgeUI(null);
+          if (pumpStateEndTime > now) {
+            updateTimerBadgeUI(`ปั๊มทำงาน เหลือ ${formatRemainingTime(pumpStateEndTime - now)}`, "WORKING");
+          } else if (relayOn) {
+            updateTimerBadgeUI(`ปั๊มทำงาน (ตั้งไว้ ${pumpConfig.work_minutes} นาที)`, "WORKING");
           } else {
-            updateTimerBadgeUI(`ปั๊มทำงาน เหลือ ${formatRemainingTime(remaining)}`, "WORKING");
+            updateTimerBadgeUI(null);
           }
         } else if (pumpCycleState === "COOLDOWN") {
-          const remaining = pumpStateEndTime - now;
-          if (relayOn || pumpStateEndTime <= 0 || remaining <= 0) {
-            pumpCycleState = "IDLE";
-            pumpStateEndTime = 0;
-            updateTimerBadgeUI(null);
+          if (pumpStateEndTime > now) {
+            updateTimerBadgeUI(`คูลดาวน์ เหลือ ${formatRemainingTime(pumpStateEndTime - now)}`, "COOLDOWN");
           } else {
-            updateTimerBadgeUI(`คูลดาวน์ เหลือ ${formatRemainingTime(remaining)}`, "COOLDOWN");
+            updateTimerBadgeUI(`คูลดาวน์ (ตั้งไว้ ${pumpConfig.cooldown_minutes} นาที)`, "COOLDOWN");
           }
         } else {
           updateTimerBadgeUI(null);
@@ -1083,12 +1078,6 @@
       document.getElementById('summary-online').innerText = onlineCount;
       document.getElementById('summary-offline').innerText = offlineCount;
       document.getElementById('summary-alarm').innerText = alarmCount;
-
-      if (!relayOn && pumpCycleState === "WORKING") {
-        pumpCycleState = "IDLE";
-        pumpStateEndTime = 0;
-        updateTimerBadgeUI(null);
-      }
 
       if (!document.getElementById('detail-view').classList.contains('hidden')) {
         updateDetailView(data);
