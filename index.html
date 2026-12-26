@@ -496,6 +496,11 @@
       return (Date.now() - parsedTime) <= 30000;
     }
 
+    function isRelayActuallyOn(weather) {
+      const relay = String(weather?.relayStatus || "").toUpperCase();
+      return relay.includes("ON") && !relay.includes("OFF");
+    }
+
     function showDashboard() {
       document.getElementById("login-view").classList.add("hidden");
       document.getElementById("app-view").classList.remove("hidden");
@@ -691,8 +696,11 @@
       onValue(ref(db, 'control/pump_cycle'), (snap) => {
         if (snap.exists()) {
           const val = snap.val();
-          pumpCycleState = val.state || "IDLE";
+          pumpCycleState = String(val.state || "IDLE").toUpperCase();
           pumpStateEndTime = Number(val.end_time || 0);
+        } else {
+          pumpCycleState = "IDLE";
+          pumpStateEndTime = 0;
         }
       });
     }
@@ -729,48 +737,36 @@
     }
 
     function startPumpCycleLoop() {
-      setInterval(async () => {
+      setInterval(() => {
         const now = Date.now();
-        const parsed = parseRecordValues(latestRealtimeData);
-        const currentTemp = parsed.t;
+        const online = isWeatherOnline(latestRealtimeData);
+        const relayOn = isRelayActuallyOn(latestRealtimeData);
 
-        if (!pumpConfig.enabled) {
+        if (!pumpConfig.enabled || !online) {
           updateTimerBadgeUI(null);
           return;
         }
 
-        if (pumpCycleState === "IDLE") {
-          if (currentTemp !== null && currentTemp >= pumpConfig.trigger_temp) {
-            pumpCycleState = "WORKING";
-            pumpStateEndTime = now + (pumpConfig.work_minutes * 60 * 1000);
-            await set(ref(db, 'control/pump_cycle'), { state: "WORKING", command: "ON", end_time: pumpStateEndTime });
-          }
-          updateTimerBadgeUI(null);
-        } else if (pumpCycleState === "WORKING") {
+        if (pumpCycleState === "WORKING") {
           const remaining = pumpStateEndTime - now;
-          if (remaining <= 0) {
-            if (pumpConfig.cooldown_minutes > 0) {
-              pumpCycleState = "COOLDOWN";
-              pumpStateEndTime = now + (pumpConfig.cooldown_minutes * 60 * 1000);
-              await set(ref(db, 'control/pump_cycle'), { state: "COOLDOWN", command: "OFF", end_time: pumpStateEndTime });
-            } else {
-              pumpCycleState = "IDLE";
-              pumpStateEndTime = 0;
-              await set(ref(db, 'control/pump_cycle'), { state: "IDLE", command: "OFF", end_time: 0 });
-            }
+          if (!relayOn || pumpStateEndTime <= 0 || remaining <= 0) {
+            pumpCycleState = "IDLE";
+            pumpStateEndTime = 0;
+            updateTimerBadgeUI(null);
           } else {
             updateTimerBadgeUI(`ปั๊มทำงาน เหลือ ${formatRemainingTime(remaining)}`, "WORKING");
           }
         } else if (pumpCycleState === "COOLDOWN") {
           const remaining = pumpStateEndTime - now;
-          if (remaining <= 0) {
+          if (relayOn || pumpStateEndTime <= 0 || remaining <= 0) {
             pumpCycleState = "IDLE";
             pumpStateEndTime = 0;
-            await set(ref(db, 'control/pump_cycle'), { state: "IDLE", command: "OFF", end_time: 0 });
             updateTimerBadgeUI(null);
           } else {
             updateTimerBadgeUI(`คูลดาวน์ เหลือ ${formatRemainingTime(remaining)}`, "COOLDOWN");
           }
+        } else {
+          updateTimerBadgeUI(null);
         }
       }, 1000);
     }
@@ -845,7 +841,6 @@
       const rawH = record.humidity !== undefined ? record.humidity : record.hum;
       const rawW = record.windSpeed !== undefined ? record.windSpeed : (record.wind_speed !== undefined ? record.wind_speed : record.wind);
 
-      // ค่าจาก Firebase ถูกบอร์ดชดเชยมาแล้ว 1 ครั้ง -> แสดงตรงๆ ไม่บวก offset ซ้ำ
       const t = (rawT !== undefined && rawT !== "" && rawT !== null && !isNaN(Number(rawT)) && Number(rawT) !== -99)
         ? Number(Number(rawT).toFixed(1)) : null;
       const hu = (rawH !== undefined && rawH !== "" && rawH !== null && !isNaN(Number(rawH)) && Number(rawH) !== -99)
@@ -1034,7 +1029,8 @@
         : `<span class="text-xs font-medium text-red-500 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-500"></span>Offline</span>`;
 
       const relayText = parsed.relay || "OFF (Standby)";
-      const relayBadge = relayText.includes("ON")
+      const relayOn = isRelayActuallyOn(data);
+      const relayBadge = relayOn
         ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">● ${relayText}</span>`
         : `<span class="text-[11px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">${relayText}</span>`;
 
@@ -1088,6 +1084,12 @@
       document.getElementById('summary-offline').innerText = offlineCount;
       document.getElementById('summary-alarm').innerText = alarmCount;
 
+      if (!relayOn && pumpCycleState === "WORKING") {
+        pumpCycleState = "IDLE";
+        pumpStateEndTime = 0;
+        updateTimerBadgeUI(null);
+      }
+
       if (!document.getElementById('detail-view').classList.contains('hidden')) {
         updateDetailView(data);
       }
@@ -1108,9 +1110,10 @@
       document.getElementById('time-wind').innerText = timeStr;
 
       const relayText = parsed.relay || "OFF (Standby)";
+      const relayOn = isRelayActuallyOn(data);
       const relayEl = document.getElementById('detail-card-relay');
       relayEl.innerText = relayText;
-      relayEl.className = relayText.includes("ON")
+      relayEl.className = relayOn
         ? "text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700"
         : "text-xs font-extrabold px-3 py-1 rounded-full bg-gray-200 text-gray-700";
 
