@@ -3,18 +3,16 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Smat Farm - Dashboard</title>
-  <!-- Tailwind CSS & FontAwesome Icons & Chart.js -->
+  <title>Smart Farm - Dashboard</title>
   <script src="https://cdn.tailwindcss.com"></script>
   <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
-  <!-- โหลดไลบรารี html2pdf และ SheetJS (xlsx) สำหรับสร้าง Excel -->
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
   <style>
-    body { 
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; 
-      background-color: #edf2f7; 
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      background-color: #edf2f7;
     }
     .rendering-pdf .no-pdf { display: none !important; }
     @media (max-width: 768px) { .hide-on-mobile { display: none !important; } }
@@ -34,7 +32,7 @@
   <div id="login-view" class="fixed inset-0 bg-slate-100 flex items-center justify-center z-50 p-4">
     <div class="bg-white rounded-3xl p-8 shadow-xl border border-gray-100 text-center w-full max-w-sm">
       <div class="w-20 h-20 bg-emerald-100/70 rounded-full flex items-center justify-center mx-auto mb-4 text-3xl shadow-inner">🌱</div>
-      <h1 class="text-2xl font-black text-slate-800 tracking-tight mb-1">Smat Farm</h1>
+      <h1 class="text-2xl font-black text-slate-800 tracking-tight mb-1">Smart Farm</h1>
       <p class="text-xs text-gray-400 font-medium mb-6">เข้าสู่ระบบเพื่อดูแดชบอร์ดข้อมูล Real-time</p>
 
       <form id="loginForm" onsubmit="handleLogin(event)" class="text-left space-y-4">
@@ -65,23 +63,21 @@
     </div>
   </div>
 
-
   <!-- ==================== 2. MAIN APP CONTAINER ==================== -->
   <div id="app-view" class="w-full max-w-6xl mx-auto p-4 md:p-6 hidden">
-    
-    <!-- ---------------- TAB 1: OVERVIEW LIST (หน้าแรก) ---------------- -->
+
+    <!-- ---------------- TAB 1: OVERVIEW LIST ---------------- -->
     <div id="main-view" class="max-w-2xl mx-auto w-full">
       <div class="flex justify-between items-center mb-4 relative">
         <div class="flex items-center gap-2 mx-auto">
           <span class="text-2xl">🌱</span>
-          <h1 class="text-xl font-black text-slate-800 tracking-tight">Smat Farm</h1>
+          <h1 class="text-xl font-black text-slate-800 tracking-tight">Smart Farm</h1>
         </div>
         <button onclick="handleLogout()" title="ออกจากระบบ" class="text-gray-500 hover:text-red-500 text-base absolute right-0 cursor-pointer">
           <i class="fa-solid fa-right-from-bracket"></i>
         </button>
       </div>
 
-      <!-- แถบแจ้งเตือนเมื่อเกิด Alarm -->
       <div id="alarm-banner" class="hidden bg-red-500 text-white p-3 rounded-2xl mb-4 shadow-md flex items-center justify-between text-xs font-bold alarm-blink">
         <div class="flex items-center gap-2">
           <i class="fa-solid fa-triangle-exclamation text-base"></i>
@@ -111,18 +107,19 @@
         </div>
       </div>
 
-      <!-- ปุ่มตั้งค่าอุณหภูมิ Max/Min และ ตั้งเวลาการทำงานปั๊ม -->
-      <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 mb-5">
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-2.5 mb-5">
         <button onclick="openSettingsModal()" class="w-full bg-amber-500 hover:bg-amber-600 text-white font-bold py-3 px-3 rounded-xl text-xs shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer">
-          <i class="fa-solid fa-gear text-sm"></i> ตั้งค่าเกณฑ์อุณหภูมิ (Max / Min)
+          <i class="fa-solid fa-gear text-sm"></i> เกณฑ์อุณหภูมิ
         </button>
         <button onclick="openPumpTimerModal()" class="w-full bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 px-3 rounded-xl text-xs shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer">
-          <i class="fa-solid fa-stopwatch text-sm"></i> ตั้งเวลาปั๊ม (ทำงาน / คูลดาวน์)
+          <i class="fa-solid fa-stopwatch text-sm"></i> ตั้งเวลาปั๊ม
+        </button>
+        <button onclick="openCalibrationModal()" class="w-full bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 px-3 rounded-xl text-xs shadow-sm flex items-center justify-center gap-2 transition-all cursor-pointer">
+          <i class="fa-solid fa-sliders text-sm"></i> ค่าชดเชย (Offset)
         </button>
       </div>
 
-      <!-- แสดงสถานะการตั้งค่าปั๊มปัจจุบัน -->
-      <div id="pump-config-summary" class="bg-white rounded-2xl p-3.5 mb-5 border border-sky-100 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div id="pump-config-summary" class="bg-white rounded-2xl p-3.5 mb-3 border border-sky-100 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
         <div class="flex items-center gap-2 text-slate-700 font-bold">
           <i class="fa-solid fa-faucet-drip text-sky-600"></i>
           <span>โหมดควบคุมปั๊มน้ำอัตโนมัติ:</span>
@@ -134,14 +131,23 @@
         </div>
       </div>
 
+      <div class="bg-white rounded-2xl p-3 mb-5 border border-emerald-100 shadow-sm flex flex-wrap items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2 text-slate-700 font-bold">
+          <i class="fa-solid fa-sliders text-emerald-600"></i>
+          <span>ค่าชดเชยที่ส่งไปบันทึกในบอร์ด:</span>
+        </div>
+        <div id="badge-calibration-summary" class="flex items-center gap-1.5 flex-wrap">
+          <span class="bg-slate-100 text-slate-700 px-2.5 py-0.5 rounded-full font-bold">T: 0.0°C | H: 0.0% | W: 0.00m/s</span>
+        </div>
+      </div>
+
       <h2 class="text-base font-bold text-gray-800 mb-3">Device List</h2>
       <div id="device-list" class="space-y-3.5">
         <div class="text-center py-8 text-gray-400 text-sm">กำลังเชื่อมต่อข้อมูลจาก SmartFarm Firebase...</div>
       </div>
     </div>
 
-
-    <!-- ---------------- TAB 2: DETAIL MONITOR (หน้าเล้าเฉพาะตัว + กราฟ Real-time 24 ชม.) ---------------- -->
+    <!-- ---------------- TAB 2: DETAIL MONITOR ---------------- -->
     <div id="detail-view" class="w-full hidden">
       <div class="bg-white rounded-2xl p-4 shadow-sm flex flex-wrap justify-between items-center mb-4 gap-3 border border-gray-100 no-pdf">
         <div class="flex items-center gap-3">
@@ -150,23 +156,23 @@
           </button>
           <div class="flex items-center gap-2">
             <span class="text-2xl">🌱</span>
-            <h1 id="detail-title" class="text-xl font-black text-slate-800">Smat Farm (เล้า 1)</h1>
+            <h1 id="detail-title" class="text-xl font-black text-slate-800">Smart Farm (เล้า 1)</h1>
           </div>
         </div>
-        
+
         <div class="flex items-center gap-3 text-sm">
+          <button onclick="openCalibrationModal()" class="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 text-xs px-3 py-1 rounded-full font-bold cursor-pointer">
+            <i class="fa-solid fa-sliders mr-1"></i> ตั้งค่าชดเชย
+          </button>
           <span class="text-slate-600 font-medium">ผู้ใช้: <strong class="text-slate-800">admin</strong></span>
-          <span id="detail-top-status" class="bg-emerald-50 text-emerald-600 border border-emerald-200 text-xs px-2.5 py-0.5 rounded-full font-bold">
-            • Online
-          </span>
+          <span id="detail-top-status" class="bg-emerald-50 text-emerald-600 border border-emerald-200 text-xs px-2.5 py-0.5 rounded-full font-bold">• Online</span>
         </div>
       </div>
 
-      <!-- พื้นที่แสดงค่าปัจจุบันและกราฟ Real-time 24 ชม. -->
       <div id="pdf-container" class="space-y-3 bg-white p-4 md:p-6 rounded-2xl shadow-sm border border-gray-100 relative">
         <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div class="bg-white p-3 rounded-xl border-2 border-red-400/80 shadow-sm relative">
-            <div class="text-[11px] font-bold text-slate-600 mb-0.5">อุณหภูมิ (TEMPERATURE)</div>
+            <div class="text-[11px] font-bold text-slate-600 mb-0.5">อุณหภูมิ (บอร์ดชดเชย <span id="offset-label-temp">0.0</span> °C)</div>
             <div class="text-xl md:text-2xl font-black text-slate-800 mb-0.5">
               <span id="detail-card-temp">--.-</span> <span class="text-base md:text-lg font-bold">°C</span>
             </div>
@@ -174,7 +180,7 @@
           </div>
 
           <div class="bg-white p-3 rounded-xl border-2 border-blue-400/80 shadow-sm relative">
-            <div class="text-[11px] font-bold text-slate-600 mb-0.5">ความชื้น (HUMIDITY)</div>
+            <div class="text-[11px] font-bold text-slate-600 mb-0.5">ความชื้น (บอร์ดชดเชย <span id="offset-label-hum">0.0</span> %)</div>
             <div class="text-xl md:text-2xl font-black text-slate-800 mb-0.5">
               <span id="detail-card-hum">--.-</span> <span class="text-base md:text-lg font-bold">%</span>
             </div>
@@ -182,7 +188,7 @@
           </div>
 
           <div class="bg-white p-3 rounded-xl border-2 border-emerald-400/80 shadow-sm relative">
-            <div class="text-[11px] font-bold text-slate-600 mb-0.5">ความเร็วลม (WIND SPEED)</div>
+            <div class="text-[11px] font-bold text-slate-600 mb-0.5">ความเร็วลม (บอร์ดชดเชย <span id="offset-label-wind">0.00</span> m/s)</div>
             <div class="text-xl md:text-2xl font-black text-slate-800 mb-0.5">
               <span id="detail-card-wind">--.-</span> <span class="text-base md:text-lg font-bold">m/s</span>
             </div>
@@ -190,7 +196,6 @@
           </div>
         </div>
 
-        <!-- แถบแสดงสถานะปั๊ม/รีเลย์ + ตัวจับเวลาทำงาน/คูลดาวน์ -->
         <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 flex flex-wrap items-center justify-between gap-2">
           <span class="text-xs font-bold text-slate-700"><i class="fa-solid fa-fan mr-1.5 text-emerald-600"></i>สถานะระบบควบคุม (Relay / Pump):</span>
           <div class="flex items-center gap-2">
@@ -201,7 +206,10 @@
 
         <div>
           <div class="flex justify-between items-center mb-2">
-            <h2 id="chart-title" class="text-sm md:text-base font-bold text-slate-800">กราฟแสดงผล Real-time 24 ชั่วโมง</h2>
+            <h2 id="chart-title" class="text-sm md:text-base font-bold text-slate-800">กราฟแสดงผล Real-time 24 ชั่วโมง (ค่าที่ชดเชยจากบอร์ดแล้ว)</h2>
+            <button onclick="downloadPDF()" class="bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded-xl font-bold text-xs transition-all shadow-sm flex items-center gap-1 hide-on-mobile cursor-pointer no-pdf">
+              <i class="fa-solid fa-file-pdf"></i> ดาวน์โหลด PDF
+            </button>
           </div>
           <div class="relative w-full h-[250px] md:h-[300px] chart-wrapper">
             <canvas id="realtimeChart"></canvas>
@@ -210,8 +218,7 @@
       </div>
     </div>
 
-
-    <!-- ---------------- TAB 3: HISTORY VIEW (แท็บข้อมูลย้อนหลัง + ปุ่มดาวน์โหลด Excel) ---------------- -->
+    <!-- ---------------- TAB 3: HISTORY VIEW ---------------- -->
     <div id="history-view" class="w-full hidden">
       <div class="bg-white rounded-2xl p-4 shadow-sm flex flex-wrap justify-between items-center mb-4 gap-3 border">
         <div class="flex items-center gap-2">
@@ -219,16 +226,11 @@
           <h1 class="text-xl font-black text-slate-800">ระบบข้อมูลย้อนหลัง & ดาวน์โหลด Excel</h1>
         </div>
         <div class="flex items-center gap-2">
-          <span id="historySourceBadge" class="bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-xl text-xs font-bold">
-            แหล่งข้อมูล: Google Sheet
-          </span>
-          <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold">
-            โรงเรือน: Smat Farm (เล้า 1)
-          </span>
+          <span id="historySourceBadge" class="bg-sky-50 text-sky-700 border border-sky-200 px-3 py-1.5 rounded-xl text-xs font-bold">แหล่งข้อมูล: Firebase History</span>
+          <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-3 py-1.5 rounded-xl text-xs font-bold">โรงเรือน: Smart Farm (เล้า 1)</span>
         </div>
       </div>
 
-      <!-- แผงเลือกตั้งแต่วันที่ ถึงวันที่ + เลือกเวลา -->
       <div class="bg-white p-4 rounded-2xl shadow-sm border mb-4 space-y-3">
         <div class="flex flex-wrap items-center justify-between gap-3">
           <div class="flex items-center gap-2 flex-wrap text-xs">
@@ -236,42 +238,23 @@
             <input type="date" id="historyStartDate" class="border rounded-xl px-2.5 py-1.5 bg-slate-50">
             <span class="font-bold text-slate-700">ถึงวันที่:</span>
             <input type="date" id="historyEndDate" class="border rounded-xl px-2.5 py-1.5 bg-slate-50">
-            
             <span class="font-bold text-slate-700 ml-2">เลือกเวลา:</span>
             <select id="historyTargetHour" class="border rounded-xl px-2.5 py-1.5 bg-slate-50 font-semibold text-slate-700 cursor-pointer">
-              <option value="all">00.00-23.00 (ทุกชั่วโมง)</option>
-              <option value="0">00:00 น.</option>
-              <option value="1">01:00 น.</option>
-              <option value="2">02:00 น.</option>
-              <option value="3">03:00 น.</option>
-              <option value="4">04:00 น.</option>
-              <option value="5">05:00 น.</option>
-              <option value="6">06:00 น.</option>
-              <option value="7">07:00 น.</option>
-              <option value="8" selected>08:00 น.</option>
-              <option value="9">09:00 น.</option>
-              <option value="10">10:00 น.</option>
-              <option value="11">11:00 น.</option>
-              <option value="12">12:00 น.</option>
-              <option value="13">13:00 น.</option>
-              <option value="14">14:00 น.</option>
-              <option value="15">15:00 น.</option>
-              <option value="16">16:00 น.</option>
-              <option value="17">17:00 น.</option>
-              <option value="18">18:00 น.</option>
-              <option value="19">19:00 น.</option>
-              <option value="20">20:00 น.</option>
-              <option value="21">21:00 น.</option>
-              <option value="22">22:00 น.</option>
-              <option value="23">23:00 น.</option>
+              <option value="all" selected>00.00-23.00 (ทุกชั่วโมง)</option>
+              <option value="0">00:00 น.</option><option value="1">01:00 น.</option><option value="2">02:00 น.</option>
+              <option value="3">03:00 น.</option><option value="4">04:00 น.</option><option value="5">05:00 น.</option>
+              <option value="6">06:00 น.</option><option value="7">07:00 น.</option><option value="8">08:00 น.</option>
+              <option value="9">09:00 น.</option><option value="10">10:00 น.</option><option value="11">11:00 น.</option>
+              <option value="12">12:00 น.</option><option value="13">13:00 น.</option><option value="14">14:00 น.</option>
+              <option value="15">15:00 น.</option><option value="16">16:00 น.</option><option value="17">17:00 น.</option>
+              <option value="18">18:00 น.</option><option value="19">19:00 น.</option><option value="20">20:00 น.</option>
+              <option value="21">21:00 น.</option><option value="22">22:00 น.</option><option value="23">23:00 น.</option>
             </select>
-
             <button onclick="loadSpecificTimeHistory()" class="bg-slate-800 hover:bg-slate-900 text-white px-3.5 py-1.5 rounded-xl font-bold shadow-sm cursor-pointer">
               <i class="fa-solid fa-magnifying-glass mr-1"></i> ค้นหา
             </button>
           </div>
 
-          <!-- ปุ่มลัด 7 วัน / 1 เดือน -->
           <div class="flex items-center gap-2 flex-wrap text-xs">
             <button onclick="loadLast7Days()" class="bg-blue-600 hover:bg-blue-700 text-white px-3 py-1.5 rounded-xl font-bold shadow-sm cursor-pointer">
               <i class="fa-solid fa-calendar-week mr-1"></i> 7 วันที่ผ่านมา
@@ -282,7 +265,6 @@
           </div>
         </div>
 
-        <!-- 📌 ปุ่มดาวน์โหลด Excel ลงเครื่อง -->
         <div class="pt-3 border-t border-gray-100 flex justify-end">
           <button onclick="downloadExcelFile()" class="bg-green-600 hover:bg-green-700 text-white px-4 py-2 rounded-xl font-bold text-xs shadow-sm flex items-center gap-1.5 cursor-pointer transition-all">
             <i class="fa-solid fa-file-excel"></i> ดาวน์โหลดไฟล์ Excel ลงเครื่อง
@@ -290,18 +272,16 @@
         </div>
       </div>
 
-      <!-- ส่วนแสดงกราฟย้อนหลัง -->
       <div class="bg-white p-4 md:p-6 rounded-2xl shadow-sm border relative">
-        <h2 class="text-sm md:text-base font-bold text-slate-800 mb-2">กราฟข้อมูลย้อนหลังตามช่วงวันที่และเวลาที่เลือก</h2>
+        <h2 class="text-sm md:text-base font-bold text-slate-800 mb-2">กราฟข้อมูลย้อนหลัง (ค่าที่ชดเชยจากบอร์ดแล้ว)</h2>
         <div class="relative w-full h-[300px]">
           <canvas id="historyChart"></canvas>
         </div>
       </div>
     </div>
-
   </div>
 
-  <!-- ==================== 📌 BOTTOM NAVIGATION BAR (แถบเมนูด้านล่าง) ==================== -->
+  <!-- ==================== BOTTOM NAVIGATION ==================== -->
   <div id="bottom-nav" class="fixed bottom-0 left-0 right-0 bg-white border-t border-gray-200 shadow-xl flex justify-around items-center py-2.5 z-40 max-w-md mx-auto rounded-t-2xl hidden">
     <button onclick="switchTab('home')" id="nav-home" class="flex flex-col items-center text-slate-800 font-bold text-xs transition-all p-1 cursor-pointer">
       <i class="fa-solid fa-house text-lg mb-0.5 text-amber-500"></i> หน้าแรก
@@ -311,7 +291,7 @@
     </button>
   </div>
 
-  <!-- ==================== MODAL ตั้งค่าอุณหภูมิ Max / Min ==================== -->
+  <!-- ==================== MODAL เกณฑ์อุณหภูมิ ==================== -->
   <div id="settingsModal" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50 p-4">
     <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-gray-100">
       <h3 class="text-lg font-black text-slate-800 mb-4 flex items-center gap-2">⚙️ ตั้งค่าเกณฑ์อุณหภูมิโรงเรือน</h3>
@@ -332,23 +312,20 @@
     </div>
   </div>
 
-  <!-- ==================== MODAL ตั้งเวลาการทำงานปั๊ม & คูลดาวน์ ==================== -->
+  <!-- ==================== MODAL ตั้งเวลาปั๊ม ==================== -->
   <div id="pumpTimerModal" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50 p-4">
     <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-gray-100">
       <h3 class="text-lg font-black text-slate-800 mb-1 flex items-center gap-2">⏱️ ตั้งเวลาการทำงานของปั๊ม</h3>
       <p class="text-[11px] text-gray-400 mb-4">เมื่ออุณหภูมิถึงค่าที่กำหนด ปั๊มจะทำงานตามเวลาที่ตั้งไว้ แล้วพักคูลดาวน์ก่อนเริ่มรอบใหม่</p>
-      
       <div class="space-y-3.5 mb-6">
         <div class="flex items-center justify-between bg-slate-50 p-3 rounded-xl border border-slate-200">
           <span class="text-xs font-bold text-slate-700">เปิดใช้งานโหมดตั้งเวลาปั๊ม</span>
           <input type="checkbox" id="inputPumpAutoEnabled" checked class="w-5 h-5 accent-sky-600 cursor-pointer">
         </div>
-
         <div>
           <label class="block text-xs font-bold text-slate-700 mb-1.5">อุณหภูมิเริ่มสั่งงานปั๊ม (°C)</label>
           <input type="number" step="0.1" id="inputPumpTriggerTemp" class="w-full border rounded-xl p-2.5 text-sm bg-slate-50 font-bold text-rose-600" value="25.0">
         </div>
-
         <div class="grid grid-cols-2 gap-3">
           <div>
             <label class="block text-xs font-bold text-slate-700 mb-1.5">เวลาปั๊มทำงาน (นาที)</label>
@@ -360,7 +337,6 @@
           </div>
         </div>
       </div>
-
       <div class="flex gap-2.5">
         <button onclick="savePumpTimerSettings()" class="flex-1 bg-sky-600 hover:bg-sky-700 text-white font-bold py-3 rounded-xl text-xs shadow-md cursor-pointer">บันทึกการตั้งค่า</button>
         <button onclick="closePumpTimerModal()" class="flex-1 bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold py-3 rounded-xl text-xs cursor-pointer">ยกเลิก</button>
@@ -368,6 +344,32 @@
     </div>
   </div>
 
+  <!-- ==================== MODAL ตั้งค่าชดเชย (OFFSET) ==================== -->
+  <div id="calibrationModal" class="fixed inset-0 bg-black/50 flex items-center justify-center hidden z-50 p-4">
+    <div class="bg-white rounded-3xl p-6 w-full max-w-sm shadow-2xl border border-gray-100">
+      <h3 class="text-lg font-black text-slate-800 mb-1 flex items-center gap-2">🎚️ ตั้งค่าชดเชยเซ็นเซอร์</h3>
+      <p class="text-[11px] text-gray-400 mb-4">ค่านี้จะถูกส่งไปบันทึกในบอร์ด ESP32 เพื่อชดเชยเพียงครั้งเดียว แล้วส่งออกหน้าจอและกลับขึ้นเว็บให้ตรงกัน</p>
+      <div class="space-y-3.5 mb-6">
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">ชดเชยอุณหภูมิ (°C)</label>
+          <input type="number" step="0.1" id="inputTempOffset" class="w-full border rounded-xl p-2.5 text-sm bg-slate-50 font-bold text-red-600" value="0.0">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">ชดเชยความชื้น (%)</label>
+          <input type="number" step="0.1" id="inputHumOffset" class="w-full border rounded-xl p-2.5 text-sm bg-slate-50 font-bold text-blue-600" value="0.0">
+        </div>
+        <div>
+          <label class="block text-xs font-bold text-slate-700 mb-1.5">ชดเชยความเร็วลม (m/s)</label>
+          <input type="number" step="0.05" id="inputWindOffset" class="w-full border rounded-xl p-2.5 text-sm bg-slate-50 font-bold text-emerald-600" value="0.00">
+        </div>
+      </div>
+      <div class="flex gap-2.5">
+        <button onclick="saveCalibrationOffsets()" class="flex-1 bg-emerald-600 hover:bg-emerald-700 text-white font-bold py-3 rounded-xl text-xs shadow-md cursor-pointer">บันทึกไปที่บอร์ด</button>
+        <button onclick="resetCalibrationOffsets()" class="bg-amber-100 hover:bg-amber-200 text-amber-800 font-bold px-3 py-3 rounded-xl text-xs cursor-pointer">รีเซ็ต 0</button>
+        <button onclick="closeCalibrationModal()" class="bg-gray-200 hover:bg-gray-300 text-gray-700 font-bold px-3 py-3 rounded-xl text-xs cursor-pointer">ปิด</button>
+      </div>
+    </div>
+  </div>
 
   <!-- ==================== 3. JAVASCRIPT & FIREBASE LOGIC ==================== -->
   <script type="module">
@@ -378,8 +380,6 @@
       databaseURL: "https://smartfarm-f968c-default-rtdb.asia-southeast1.firebasedatabase.app"
     };
 
-    const GOOGLE_SHEET_URL = "https://script.google.com/macros/s/AKfycbyArWJTpFEzKiPmJllJf2qn_BVtvqmrMjlnoVCLuGJnp8FrHUF8LcMVBqO8CO6VUGedyA/exec";
-
     const app = initializeApp(firebaseConfig);
     const db = getDatabase(app);
 
@@ -387,10 +387,15 @@
     let historyChartInstance = null;
     let latestRealtimeData = null;
     let latestFirebaseHistoryData = null;
-    let cachedSheetMap = {};
-    let currentHistoryTableData = []; 
-    const barnName = "Smat Farm (เล้า 1)";
+    let currentHistoryTableData = [];
+    const barnName = "Smart Farm (เล้า 1)";
     const hours24 = Array.from({ length: 24 }, (_, i) => `${String(i).padStart(2, '0')}:00`);
+
+    let calibrationOffsets = {
+      temp_offset: 0.0,
+      hum_offset: 0.0,
+      wind_offset: 0.0
+    };
 
     let pumpConfig = {
       enabled: true,
@@ -409,12 +414,8 @@
     function playBeep() {
       if (isAlarmMuted) return;
       try {
-        if (!audioCtx) {
-          audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        }
-        if (audioCtx.state === 'suspended') {
-          audioCtx.resume();
-        }
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        if (audioCtx.state === 'suspended') audioCtx.resume();
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = 'sine';
@@ -424,17 +425,13 @@
         gain.connect(audioCtx.destination);
         osc.start();
         osc.stop(audioCtx.currentTime + 0.2);
-      } catch (e) {
-        console.error("Audio error:", e);
-      }
+      } catch (e) { console.error("Audio error:", e); }
     }
 
     function startAlarmSound() {
       if (!alarmInterval && !isAlarmMuted) {
         playBeep();
-        alarmInterval = setInterval(() => {
-          playBeep();
-        }, 1000);
+        alarmInterval = setInterval(playBeep, 1000);
       }
     }
 
@@ -448,24 +445,19 @@
     window.toggleAudioMute = function() {
       isAlarmMuted = !isAlarmMuted;
       const btn = document.getElementById('mute-btn');
-      if (isAlarmMuted) {
-        stopAlarmSound();
-        btn.innerHTML = '<i class="fa-solid fa-volume-xmark"></i> เปิดเสียง';
-      } else {
-        btn.innerHTML = '<i class="fa-solid fa-volume-high"></i> ปิดเสียง';
-      }
+      btn.innerHTML = isAlarmMuted
+        ? '<i class="fa-solid fa-volume-xmark"></i> เปิดเสียง'
+        : '<i class="fa-solid fa-volume-high"></i> ปิดเสียง';
+      if (isAlarmMuted) stopAlarmSound();
     };
 
-    if (localStorage.getItem("isLoggedIn") === "true") {
-      showDashboard();
-    }
+    if (localStorage.getItem("isLoggedIn") === "true") showDashboard();
 
     window.handleLogin = function(e) {
       e.preventDefault();
       const user = document.getElementById("username").value;
       const pass = document.getElementById("password").value;
       const errorMsg = document.getElementById("login-error");
-
       if (user === "admin" && pass === "123456") {
         localStorage.setItem("isLoggedIn", "true");
         errorMsg.classList.add("hidden");
@@ -484,11 +476,24 @@
     };
 
     function getTodayDateStr() {
-      const now = new Date();
-      const y = now.getFullYear();
-      const m = String(now.getMonth() + 1).padStart(2, '0');
-      const d = String(now.getDate()).padStart(2, '0');
-      return `${y}-${m}-${d}`;
+      return new Intl.DateTimeFormat('en-CA', {
+        timeZone: 'Asia/Bangkok', year: 'numeric', month: '2-digit', day: '2-digit'
+      }).format(new Date());
+    }
+
+    function getThaiCurrentHour() {
+      return Number(new Intl.DateTimeFormat('en-GB', {
+        timeZone: 'Asia/Bangkok', hour: '2-digit', hour12: false
+      }).format(new Date()));
+    }
+
+    function isWeatherOnline(weather) {
+      if (!weather) return false;
+      if (!weather.timestamp || String(weather.timestamp).trim() === "") return true;
+      const normalized = String(weather.timestamp).trim().replace(" ", "T") + "+07:00";
+      const parsedTime = Date.parse(normalized);
+      if (isNaN(parsedTime)) return true;
+      return (Date.now() - parsedTime) <= 30000;
     }
 
     function showDashboard() {
@@ -501,13 +506,11 @@
       document.getElementById('historyEndDate').value = todayStr;
 
       initCharts();
+      listenCalibrationOffsets();
       listenFirebaseData();
-      refreshTodaySheetAndChart();
       loadSavedLimits();
       loadPumpTimerSettings();
       startPumpCycleLoop();
-
-      setInterval(refreshTodaySheetAndChart, 60000);
     }
 
     window.switchTab = function(tabName) {
@@ -521,32 +524,28 @@
       tabDetail.classList.add('hidden');
       tabHistory.classList.add('hidden');
 
-      if(tabName === 'home') {
+      if (tabName === 'home') {
         tabHome.classList.remove('hidden');
         navHome.className = "flex flex-col items-center text-slate-800 font-bold text-xs transition-all p-1 cursor-pointer";
         navHome.querySelector('i').className = "fa-solid fa-house text-lg mb-0.5 text-amber-500";
         navHistory.className = "flex flex-col items-center text-gray-400 font-medium text-xs transition-all p-1 cursor-pointer";
         navHistory.querySelector('i').className = "fa-solid fa-chart-line text-lg mb-0.5";
-      } else if(tabName === 'detail') {
+      } else if (tabName === 'detail') {
         tabDetail.classList.remove('hidden');
-        navHome.className = "flex flex-col items-center text-slate-800 font-bold text-xs transition-all p-1 cursor-pointer";
-        navHome.querySelector('i').className = "fa-solid fa-house text-lg mb-0.5 text-amber-500";
-        navHistory.className = "flex flex-col items-center text-gray-400 font-medium text-xs transition-all p-1 cursor-pointer";
-        navHistory.querySelector('i').className = "fa-solid fa-chart-line text-lg mb-0.5";
-        refreshTodaySheetAndChart();
-        if(realtimeChartInstance) realtimeChartInstance.resize();
-      } else if(tabName === 'history') {
+        if (latestRealtimeData) updateDetailView(latestRealtimeData);
+        renderRealtime24hChart();
+        if (realtimeChartInstance) realtimeChartInstance.resize();
+      } else if (tabName === 'history') {
         tabHistory.classList.remove('hidden');
         navHistory.className = "flex flex-col items-center text-slate-800 font-bold text-xs transition-all p-1 cursor-pointer";
         navHistory.querySelector('i').className = "fa-solid fa-chart-line text-lg mb-0.5 text-amber-500";
         navHome.className = "flex flex-col items-center text-gray-400 font-medium text-xs transition-all p-1 cursor-pointer";
         navHome.querySelector('i').className = "fa-solid fa-house text-lg mb-0.5";
         loadSpecificTimeHistory();
-        if(historyChartInstance) historyChartInstance.resize();
+        if (historyChartInstance) historyChartInstance.resize();
       }
     };
 
-    window.closeDetail = () => switchTab('home');
     window.openSettingsModal = () => document.getElementById('settingsModal').classList.remove('hidden');
     window.closeSettingsModal = () => document.getElementById('settingsModal').classList.add('hidden');
 
@@ -559,24 +558,90 @@
     };
     window.closePumpTimerModal = () => document.getElementById('pumpTimerModal').classList.add('hidden');
 
+    window.openCalibrationModal = () => {
+      document.getElementById('inputTempOffset').value = calibrationOffsets.temp_offset.toFixed(1);
+      document.getElementById('inputHumOffset').value = calibrationOffsets.hum_offset.toFixed(1);
+      document.getElementById('inputWindOffset').value = calibrationOffsets.wind_offset.toFixed(2);
+      document.getElementById('calibrationModal').classList.remove('hidden');
+    };
+    window.closeCalibrationModal = () => document.getElementById('calibrationModal').classList.add('hidden');
+
+    function updateCalibrationBadges() {
+      const tOff = calibrationOffsets.temp_offset;
+      const hOff = calibrationOffsets.hum_offset;
+      const wOff = calibrationOffsets.wind_offset;
+      const fmtSign = (v, d) => `${v >= 0 ? '+' : ''}${v.toFixed(d)}`;
+
+      const summary = document.getElementById('badge-calibration-summary');
+      if (summary) {
+        summary.innerHTML = `
+          <span class="bg-rose-50 text-rose-700 border border-rose-200 px-2 py-0.5 rounded-full font-bold">T ${fmtSign(tOff, 1)}°C</span>
+          <span class="bg-blue-50 text-blue-700 border border-blue-200 px-2 py-0.5 rounded-full font-bold">H ${fmtSign(hOff, 1)}%</span>
+          <span class="bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">W ${fmtSign(wOff, 2)} m/s</span>
+        `;
+      }
+
+      const lTemp = document.getElementById('offset-label-temp');
+      const lHum = document.getElementById('offset-label-hum');
+      const lWind = document.getElementById('offset-label-wind');
+      if (lTemp) lTemp.innerText = fmtSign(tOff, 1);
+      if (lHum) lHum.innerText = fmtSign(hOff, 1);
+      if (lWind) lWind.innerText = fmtSign(wOff, 2);
+    }
+
+    function listenCalibrationOffsets() {
+      onValue(ref(db, 'settings/calibration_offsets'), (snap) => {
+        if (snap.exists()) {
+          const val = snap.val();
+          calibrationOffsets.temp_offset = Number(val.temp_offset || 0);
+          calibrationOffsets.hum_offset  = Number(val.hum_offset || 0);
+          calibrationOffsets.wind_offset = Number(val.wind_offset || 0);
+        }
+        updateCalibrationBadges();
+      });
+    }
+
+    window.saveCalibrationOffsets = async function() {
+      const tOff = parseFloat(document.getElementById('inputTempOffset').value);
+      const hOff = parseFloat(document.getElementById('inputHumOffset').value);
+      const wOff = parseFloat(document.getElementById('inputWindOffset').value);
+
+      if (isNaN(tOff) || isNaN(hOff) || isNaN(wOff)) {
+        alert("⚠️ กรุณากรอกค่าชดเชยให้ถูกต้อง");
+        return;
+      }
+
+      try {
+        const payload = { temp_offset: tOff, hum_offset: hOff, wind_offset: wOff };
+        await set(ref(db, 'settings/calibration_offsets'), payload);
+        calibrationOffsets = payload;
+        updateCalibrationBadges();
+        alert("✅ ส่งค่าชดเชยไปที่บอร์ดเรียบร้อยแล้ว! รอสักครู่ค่าที่หน้าจอและเว็บจะอัปเดตตรงกัน");
+        closeCalibrationModal();
+      } catch (err) {
+        alert("เกิดข้อผิดพลาดในการบันทึกค่าชดเชย");
+      }
+    };
+
+    window.resetCalibrationOffsets = async function() {
+      document.getElementById('inputTempOffset').value = "0.0";
+      document.getElementById('inputHumOffset').value = "0.0";
+      document.getElementById('inputWindOffset').value = "0.00";
+      await window.saveCalibrationOffsets();
+    };
+
     let currentMaxLimit = 32.0;
     let currentMinLimit = 24.0;
 
     async function loadSavedLimits() {
       try {
         const snap = await get(ref(db, 'settings/alert_limits'));
-        if(snap.exists()) {
+        if (snap.exists()) {
           const val = snap.val();
-          if(val.max_temp !== undefined) {
-            currentMaxLimit = Number(val.max_temp);
-            document.getElementById('inputMaxTemp').value = val.max_temp;
-          }
-          if(val.min_temp !== undefined) {
-            currentMinLimit = Number(val.min_temp);
-            document.getElementById('inputMinTemp').value = val.min_temp;
-          }
+          if (val.max_temp !== undefined) { currentMaxLimit = Number(val.max_temp); document.getElementById('inputMaxTemp').value = val.max_temp; }
+          if (val.min_temp !== undefined) { currentMinLimit = Number(val.min_temp); document.getElementById('inputMinTemp').value = val.min_temp; }
         }
-      } catch(e) { console.error(e); }
+      } catch (e) { console.error(e); }
     }
 
     window.saveTemperatureLimits = async function() {
@@ -589,7 +654,7 @@
         if (latestRealtimeData) renderDashboard(latestRealtimeData);
         alert("✅ บันทึกค่าเกณฑ์อุณหภูมิเรียบร้อยแล้ว!");
         closeSettingsModal();
-      } catch(err) { alert("เกิดข้อผิดพลาดในการบันทึก"); }
+      } catch (err) { alert("เกิดข้อผิดพลาดในการบันทึก"); }
     };
 
     function updatePumpConfigBadges() {
@@ -644,41 +709,30 @@
       }
 
       try {
-        const newCfg = {
-          enabled: enabled,
-          trigger_temp: triggerTemp,
-          work_minutes: workMin,
-          cooldown_minutes: cooldownMin
-        };
+        const newCfg = { enabled, trigger_temp: triggerTemp, work_minutes: workMin, cooldown_minutes: cooldownMin };
         await set(ref(db, 'settings/pump_timer'), newCfg);
         pumpConfig = newCfg;
         updatePumpConfigBadges();
-
         if (!enabled) {
           pumpCycleState = "IDLE";
           pumpStateEndTime = 0;
           await set(ref(db, 'control/pump_cycle'), { state: "IDLE", command: "OFF", end_time: 0 });
         }
-
         alert("✅ บันทึกการตั้งเวลาปั๊มทำงานและคูลดาวน์เรียบร้อยแล้ว!");
         closePumpTimerModal();
-      } catch (err) {
-        alert("เกิดข้อผิดพลาดในการบันทึก");
-      }
+      } catch (err) { alert("เกิดข้อผิดพลาดในการบันทึก"); }
     };
 
     function formatRemainingTime(ms) {
       const totalSec = Math.max(0, Math.ceil(ms / 1000));
-      const mins = String(Math.floor(totalSec / 60)).padStart(2, '0');
-      const secs = String(totalSec % 60).padStart(2, '0');
-      return `${mins}:${secs}`;
+      return `${String(Math.floor(totalSec / 60)).padStart(2, '0')}:${String(totalSec % 60).padStart(2, '0')}`;
     }
 
     function startPumpCycleLoop() {
       setInterval(async () => {
         const now = Date.now();
-        const hasValidTemp = latestRealtimeData && latestRealtimeData.temperature !== undefined && Number(latestRealtimeData.temperature) !== -99;
-        const currentTemp = hasValidTemp ? Number(latestRealtimeData.temperature) : null;
+        const parsed = parseRecordValues(latestRealtimeData);
+        const currentTemp = parsed.t;
 
         if (!pumpConfig.enabled) {
           updateTimerBadgeUI(null);
@@ -689,11 +743,7 @@
           if (currentTemp !== null && currentTemp >= pumpConfig.trigger_temp) {
             pumpCycleState = "WORKING";
             pumpStateEndTime = now + (pumpConfig.work_minutes * 60 * 1000);
-            await set(ref(db, 'control/pump_cycle'), {
-              state: "WORKING",
-              command: "ON",
-              end_time: pumpStateEndTime
-            });
+            await set(ref(db, 'control/pump_cycle'), { state: "WORKING", command: "ON", end_time: pumpStateEndTime });
           }
           updateTimerBadgeUI(null);
         } else if (pumpCycleState === "WORKING") {
@@ -702,19 +752,11 @@
             if (pumpConfig.cooldown_minutes > 0) {
               pumpCycleState = "COOLDOWN";
               pumpStateEndTime = now + (pumpConfig.cooldown_minutes * 60 * 1000);
-              await set(ref(db, 'control/pump_cycle'), {
-                state: "COOLDOWN",
-                command: "OFF",
-                end_time: pumpStateEndTime
-              });
+              await set(ref(db, 'control/pump_cycle'), { state: "COOLDOWN", command: "OFF", end_time: pumpStateEndTime });
             } else {
               pumpCycleState = "IDLE";
               pumpStateEndTime = 0;
-              await set(ref(db, 'control/pump_cycle'), {
-                state: "IDLE",
-                command: "OFF",
-                end_time: 0
-              });
+              await set(ref(db, 'control/pump_cycle'), { state: "IDLE", command: "OFF", end_time: 0 });
             }
           } else {
             updateTimerBadgeUI(`ปั๊มทำงาน เหลือ ${formatRemainingTime(remaining)}`, "WORKING");
@@ -724,11 +766,7 @@
           if (remaining <= 0) {
             pumpCycleState = "IDLE";
             pumpStateEndTime = 0;
-            await set(ref(db, 'control/pump_cycle'), {
-              state: "IDLE",
-              command: "OFF",
-              end_time: 0
-            });
+            await set(ref(db, 'control/pump_cycle'), { state: "IDLE", command: "OFF", end_time: 0 });
             updateTimerBadgeUI(null);
           } else {
             updateTimerBadgeUI(`คูลดาวน์ เหลือ ${formatRemainingTime(remaining)}`, "COOLDOWN");
@@ -749,16 +787,8 @@
         ? "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-700"
         : "text-[11px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-700";
 
-      if (detailTimer) {
-        detailTimer.innerText = `⏱️ ${text}`;
-        detailTimer.className = badgeClass;
-        detailTimer.classList.remove('hidden');
-      }
-      if (cardTimer) {
-        cardTimer.innerText = `⏱️ ${text}`;
-        cardTimer.className = badgeClass;
-        cardTimer.classList.remove('hidden');
-      }
+      if (detailTimer) { detailTimer.innerText = `⏱️ ${text}`; detailTimer.className = badgeClass; detailTimer.classList.remove('hidden'); }
+      if (cardTimer) { cardTimer.innerText = `⏱️ ${text}`; cardTimer.className = badgeClass; cardTimer.classList.remove('hidden'); }
     }
 
     function initCharts() {
@@ -768,43 +798,20 @@
         data: {
           labels: hours24,
           datasets: [
-            { label: 'อุณหภูมิ (°C)', data: new Array(24).fill(null), borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', yAxisID: 'y', tension: 0.2, borderWidth: 2.5, pointRadius: 4, pointHoverRadius: 6, spanGaps: true, cubicInterpolationMode: 'monotone' },
-            { label: 'ความชื้น (%)', data: new Array(24).fill(null), borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.1)', yAxisID: 'y', tension: 0.2, borderWidth: 2.5, pointRadius: 4, pointHoverRadius: 6, spanGaps: true, cubicInterpolationMode: 'monotone' },
-            { label: 'ความเร็วลม (m/s)', data: new Array(24).fill(null), borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', yAxisID: 'y1', tension: 0.2, borderWidth: 2.5, pointRadius: 4, pointHoverRadius: 6, spanGaps: true, cubicInterpolationMode: 'monotone' }
+            { label: 'อุณหภูมิ (°C)', data: new Array(24).fill(null), borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.1)', yAxisID: 'y', borderWidth: 2.5, pointRadius: 3, spanGaps: true, cubicInterpolationMode: 'monotone' },
+            { label: 'ความชื้น (%)', data: new Array(24).fill(null), borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.1)', yAxisID: 'y', borderWidth: 2.5, pointRadius: 3, spanGaps: true, cubicInterpolationMode: 'monotone' },
+            { label: 'ความเร็วลม (m/s)', data: new Array(24).fill(null), borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.1)', yAxisID: 'y1', borderWidth: 2.5, pointRadius: 3, spanGaps: true, cubicInterpolationMode: 'monotone' }
           ]
         },
         options: {
-          responsive: true,
-          maintainAspectRatio: false,
-          animation: false,
+          responsive: true, maintainAspectRatio: false, animation: false,
           interaction: { mode: 'index', intersect: false },
           scales: {
-            x: {
-              grid: { color: '#f1f5f9' },
-              ticks: { font: { size: 10 } },
-              title: { display: true, text: 'เวลา (ชั่วโมง)', font: { size: 11 } }
-            },
-            y: {
-              type: 'linear',
-              display: true,
-              position: 'left',
-              min: 0,
-              max: 100,
-              title: { display: true, text: 'อุณหภูมิ (°C) / ความชื้น (%)', font: { size: 11 } }
-            },
-            y1: {
-              type: 'linear',
-              display: true,
-              position: 'right',
-              min: 0,
-              max: 3.0,
-              grid: { drawOnChartArea: false },
-              title: { display: true, text: 'ความเร็วลม (m/s)', font: { size: 11 } }
-            }
+            x: { type: 'category', grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 }, autoSkip: true, maxTicksLimit: window.innerWidth < 768 ? 12 : 24 } },
+            y: { type: 'linear', position: 'left', min: 0, max: 100 },
+            y1: { type: 'linear', position: 'right', min: 0, max: 3.0, grid: { drawOnChartArea: false } }
           },
-          plugins: {
-            legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } }
-          }
+          plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } }
         }
       });
 
@@ -814,27 +821,45 @@
         data: {
           labels: [],
           datasets: [
-            { label: 'อุณหภูมิ (°C)', data: [], borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.05)', yAxisID: 'y', tension: 0.2, borderWidth: 2, spanGaps: true },
-            { label: 'ความชื้น (%)', data: [], borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.05)', yAxisID: 'y', tension: 0.2, borderWidth: 2, spanGaps: true },
-            { label: 'ความเร็วลม (m/s)', data: [], borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.05)', yAxisID: 'y1', tension: 0.2, borderWidth: 2, spanGaps: true }
+            { label: 'อุณหภูมิ (°C)', data: [], borderColor: '#ef4444', backgroundColor: 'rgba(239, 68, 68, 0.08)', yAxisID: 'y', borderWidth: 2.5, pointRadius: 3, spanGaps: true, cubicInterpolationMode: 'monotone' },
+            { label: 'ความชื้น (%)', data: [], borderColor: '#3b82f6', backgroundColor: 'rgba(59, 130, 246, 0.08)', yAxisID: 'y', borderWidth: 2.5, pointRadius: 3, spanGaps: true, cubicInterpolationMode: 'monotone' },
+            { label: 'ความเร็วลม (m/s)', data: [], borderColor: '#10b981', backgroundColor: 'rgba(16, 185, 129, 0.08)', yAxisID: 'y1', borderWidth: 2.5, pointRadius: 3, spanGaps: true, cubicInterpolationMode: 'monotone' }
           ]
         },
         options: {
           responsive: true, maintainAspectRatio: false,
+          interaction: { mode: 'index', intersect: false },
           scales: {
+            x: { grid: { color: '#f1f5f9' }, ticks: { font: { size: 10 } } },
             y: { type: 'linear', position: 'left', min: 0, max: 100 },
             y1: { type: 'linear', position: 'right', min: 0, max: 3.0, grid: { drawOnChartArea: false } }
-          }
+          },
+          plugins: { legend: { position: 'top', labels: { boxWidth: 12, font: { size: 11 } } } }
         }
       });
     }
 
+    function parseRecordValues(record) {
+      if (!record) return { t: null, hu: null, w: null, relay: "-" };
+      const rawT = record.temperature !== undefined ? record.temperature : record.temp;
+      const rawH = record.humidity !== undefined ? record.humidity : record.hum;
+      const rawW = record.windSpeed !== undefined ? record.windSpeed : (record.wind_speed !== undefined ? record.wind_speed : record.wind);
+
+      // ค่าจาก Firebase ถูกบอร์ดชดเชยมาแล้ว 1 ครั้ง -> แสดงตรงๆ ไม่บวก offset ซ้ำ
+      const t = (rawT !== undefined && rawT !== "" && rawT !== null && !isNaN(Number(rawT)) && Number(rawT) !== -99)
+        ? Number(Number(rawT).toFixed(1)) : null;
+      const hu = (rawH !== undefined && rawH !== "" && rawH !== null && !isNaN(Number(rawH)) && Number(rawH) !== -99)
+        ? Number(Number(rawH).toFixed(1)) : null;
+      const w = (rawW !== undefined && rawW !== "" && rawW !== null && !isNaN(Number(rawW)))
+        ? Number(Number(rawW).toFixed(2)) : null;
+
+      return { t, hu, w, relay: record.relayStatus || "-" };
+    }
+
     function renderRealtime24hChart() {
       if (!realtimeChartInstance) return;
-
-      const now = new Date();
       const todayStr = getTodayDateStr();
-      const todayFirebase = latestFirebaseHistoryData ? (latestFirebaseHistoryData[todayStr] || latestFirebaseHistoryData) : {};
+      const todayFirebase = latestFirebaseHistoryData ? (latestFirebaseHistoryData[todayStr] || {}) : {};
 
       let tempArr = new Array(24).fill(null);
       let humArr = new Array(24).fill(null);
@@ -843,34 +868,21 @@
       for (let h = 0; h < 24; h++) {
         const hStr = String(h);
         const hPad = String(h).padStart(2, '0');
-        const slotKey = `${todayStr}_${hPad}`;
-
-        let record = cachedSheetMap[slotKey] || null;
-
-        if (!record && todayFirebase) {
-          record = todayFirebase[h] || todayFirebase[hStr] || todayFirebase[hPad] || todayFirebase[`${hPad}:00`] || todayFirebase[`h${h}`] || null;
-        }
-
+        const record = todayFirebase[hPad] || todayFirebase[hStr] || todayFirebase[`${hPad}:00`] || todayFirebase[`h${h}`] || null;
         if (record) {
-          const t = record.temperature !== undefined ? record.temperature : record.temp;
-          const hu = record.humidity !== undefined ? record.humidity : record.hum;
-          const w = record.windSpeed !== undefined ? record.windSpeed : (record.wind_speed !== undefined ? record.wind_speed : record.wind);
-          if (t !== undefined && t !== "" && t !== null && Number(t) !== -99) tempArr[h] = Number(t);
-          if (hu !== undefined && hu !== "" && hu !== null && Number(hu) !== -99) humArr[h] = Number(hu);
-          if (w !== undefined && w !== "" && w !== null) windArr[h] = Number(w);
+          const { t, hu, w } = parseRecordValues(record);
+          if (t !== null) tempArr[h] = t;
+          if (hu !== null) humArr[h] = hu;
+          if (w !== null) windArr[h] = w;
         }
       }
 
-      const currentHour = now.getHours();
-      if (latestRealtimeData && latestRealtimeData.temperature !== undefined && Number(latestRealtimeData.temperature) !== -99) {
-        tempArr[currentHour] = Number(latestRealtimeData.temperature);
-        if (latestRealtimeData.humidity !== undefined && Number(latestRealtimeData.humidity) !== -99) {
-          humArr[currentHour] = Number(latestRealtimeData.humidity);
-        }
-        const rawW = latestRealtimeData.windSpeed !== undefined ? latestRealtimeData.windSpeed : latestRealtimeData.wind_speed;
-        if (rawW !== undefined && rawW !== null) {
-          windArr[currentHour] = Number(rawW);
-        }
+      const currentHour = getThaiCurrentHour();
+      if (latestRealtimeData && currentHour >= 0 && currentHour <= 23) {
+        const { t, hu, w } = parseRecordValues(latestRealtimeData);
+        if (t !== null) tempArr[currentHour] = t;
+        if (hu !== null) humArr[currentHour] = hu;
+        if (w !== null) windArr[currentHour] = w;
       }
 
       realtimeChartInstance.data.datasets[0].data = tempArr;
@@ -879,26 +891,8 @@
       realtimeChartInstance.update('none');
     }
 
-    async function refreshTodaySheetAndChart() {
-      const sheetRows = await fetchGoogleSheetHistory();
-      if (Array.isArray(sheetRows)) {
-        const nextMap = {};
-        sheetRows.forEach(row => {
-          const parsed = parseSheetRowToRecord(row);
-          if (parsed && parsed.key) {
-            nextMap[parsed.key] = parsed;
-          }
-        });
-        cachedSheetMap = nextMap;
-      }
-      renderRealtime24hChart();
-    }
-
     function listenFirebaseData() {
-      const rootRef = ref(db, 'weather');
-      const historyRef = ref(db, '/history');
-
-      onValue(rootRef, (snapshot) => {
+      onValue(ref(db, 'weather'), (snapshot) => {
         const data = snapshot.val();
         if (data) {
           latestRealtimeData = data;
@@ -909,97 +903,10 @@
         }
       });
 
-      onValue(historyRef, (snapshot) => {
+      onValue(ref(db, '/history'), (snapshot) => {
         latestFirebaseHistoryData = snapshot.val() || {};
         renderRealtime24hChart();
       });
-    }
-
-    function normalizeDatePart(rawDate) {
-      if (!rawDate) return { dateStr: "", hourStr: null };
-      const s = String(rawDate).trim();
-      if (s.includes("T")) {
-        const d = new Date(s);
-        if (!isNaN(d.getTime())) {
-          const bkk = new Date(d.getTime() + 7 * 3600 * 1000);
-          const yyyy = bkk.getUTCFullYear();
-          const mm = String(bkk.getUTCMonth() + 1).padStart(2, '0');
-          const dd = String(bkk.getUTCDate()).padStart(2, '0');
-          const hh = String(bkk.getUTCHours()).padStart(2, '0');
-          return { dateStr: `${yyyy}-${mm}-${dd}`, hourStr: hh };
-        }
-      }
-      const ymdMatch = s.match(/(\d{4})[-/](\d{1,2})[-/](\d{1,2})/);
-      if (ymdMatch) {
-        return {
-          dateStr: `${ymdMatch[1]}-${ymdMatch[2].padStart(2, '0')}-${ymdMatch[3].padStart(2, '0')}`,
-          hourStr: null
-        };
-      }
-      const dmyMatch = s.match(/(\d{1,2})[-/](\d{1,2})[-/](\d{4})/);
-      if (dmyMatch) {
-        return {
-          dateStr: `${dmyMatch[3]}-${dmyMatch[2].padStart(2, '0')}-${dmyMatch[1].padStart(2, '0')}`,
-          hourStr: null
-        };
-      }
-      return { dateStr: s, hourStr: null };
-    }
-
-    function parseSheetRowToRecord(row) {
-      if (!row) return null;
-      if (Array.isArray(row)) {
-        const tsRaw = row[0];
-        const parsedDate = normalizeDatePart(tsRaw);
-        let hPart = parsedDate.hourStr;
-        if (!hPart && tsRaw) {
-          const tMatch = String(tsRaw).match(/(\d{1,2}):(\d{2})/);
-          if (tMatch) hPart = tMatch[1].padStart(2, '0');
-        }
-        if (!parsedDate.dateStr || !hPart) return null;
-        return {
-          key: `${parsedDate.dateStr}_${hPart}`,
-          temperature: row[1],
-          humidity: row[2],
-          windSpeed: row[3],
-          relayStatus: row[4] || ""
-        };
-      }
-
-      const tsRaw = row["Date / Time"] || row["date / time"] || row.DateTime || row.timestamp || row.Timestamp || row.time || "";
-      const parsedDate = normalizeDatePart(tsRaw);
-      let hPart = parsedDate.hourStr;
-      if (!hPart && tsRaw) {
-        const tMatch = String(tsRaw).match(/(\d{1,2}):(\d{2})/);
-        if (tMatch) hPart = tMatch[1].padStart(2, '0');
-      }
-      if (!parsedDate.dateStr || !hPart) return null;
-
-      return {
-        key: `${parsedDate.dateStr}_${hPart}`,
-        temperature: row.Temp !== undefined ? row.Temp : (row.temp !== undefined ? row.temp : row.temperature),
-        humidity: row.Hum !== undefined ? row.Hum : (row.hum !== undefined ? row.hum : row.humidity),
-        windSpeed: row.Wind !== undefined ? row.Wind : (row.wind !== undefined ? row.wind : (row.windSpeed !== undefined ? row.windSpeed : row.wind_speed)),
-        relayStatus: row.relayStatus || row.RelayStatus || ""
-      };
-    }
-
-    async function fetchGoogleSheetHistory() {
-      try {
-        const res = await fetch(GOOGLE_SHEET_URL, { cache: "no-store" });
-        if (!res.ok) return null;
-        const json = await res.json();
-        if (Array.isArray(json)) {
-          if (json.length > 0 && Array.isArray(json[0]) && String(json[0][0]).toLowerCase().includes("date")) {
-            return json.slice(1);
-          }
-          return json;
-        }
-        return json.data || json.rows || null;
-      } catch (e) {
-        console.warn("Google Sheet GET fetch fallback to Firebase:", e);
-        return null;
-      }
     }
 
     window.loadSpecificTimeHistory = async function() {
@@ -1007,93 +914,56 @@
       const end = document.getElementById('historyEndDate').value;
       const targetHourVal = document.getElementById('historyTargetHour').value;
       const isAllHours = (targetHourVal === "all");
-
       if (!start || !end) return;
 
-      let allLabels = [];
-      let tempArr = [], humArr = [], windArr = [];
-      currentHistoryTableData = []; 
+      let allLabels = [], tempArr = [], humArr = [], windArr = [];
+      currentHistoryTableData = [];
       let curr = new Date(start + "T00:00:00");
       let lastDate = new Date(end + "T00:00:00");
+      let matchedCount = 0;
 
-      const sheetRows = await fetchGoogleSheetHistory();
-      const sheetMap = {};
-      let sheetMatchedCount = 0;
-
-      if (Array.isArray(sheetRows)) {
-        sheetRows.forEach(row => {
-          const parsed = parseSheetRowToRecord(row);
-          if (parsed && parsed.key) {
-            sheetMap[parsed.key] = parsed;
-          }
-        });
-        cachedSheetMap = { ...cachedSheetMap, ...sheetMap };
-      }
-
-      const hoursToProcess = isAllHours 
-        ? Array.from({ length: 24 }, (_, i) => i) 
-        : [parseInt(targetHourVal)];
+      const hoursToProcess = isAllHours ? Array.from({ length: 24 }, (_, i) => i) : [parseInt(targetHourVal)];
+      const todayStr = getTodayDateStr();
+      const currentHour = getThaiCurrentHour();
 
       try {
-        while(curr <= lastDate) {
-          const y = curr.getFullYear();
-          const m = String(curr.getMonth() + 1).padStart(2, '0');
-          const d = String(curr.getDate()).padStart(2, '0');
-          let dateStr = `${y}-${m}-${d}`;
+        while (curr <= lastDate) {
+          const dateStr = `${curr.getFullYear()}-${String(curr.getMonth() + 1).padStart(2, '0')}-${String(curr.getDate()).padStart(2, '0')}`;
+          let dayNode = (latestFirebaseHistoryData && latestFirebaseHistoryData[dateStr]) ? latestFirebaseHistoryData[dateStr] : null;
+          if (!dayNode) {
+            const daySnap = await get(ref(db, `history/${dateStr}`));
+            dayNode = daySnap.val();
+          }
 
           for (const hNum of hoursToProcess) {
             const hourStr = String(hNum).padStart(2, '0');
             const timeLabel = `${dateStr} ${hourStr}:00`;
             allLabels.push(timeLabel);
 
-            const slotKey = `${dateStr}_${hourStr}`;
-            let record = sheetMap[slotKey] || null;
+            let record = dayNode ? (dayNode[hourStr] || dayNode[String(hNum)] || null) : null;
+            if (!record && dateStr === todayStr && hNum === currentHour && latestRealtimeData) record = latestRealtimeData;
 
-            if (record) {
-              sheetMatchedCount++;
-            } else {
-              let snapshot = await get(ref(db, `history/${dateStr}/${hourStr}`));
-              record = snapshot.val();
-              if (!record) {
-                let altSnap = await get(ref(db, `history/${dateStr}/${hNum}`));
-                record = altSnap.val();
-              }
-            }
+            const { t, hu, w, relay } = parseRecordValues(record);
+            if (t !== null || hu !== null || w !== null) matchedCount++;
 
-            let t = null, h = null, w = null, relaySt = "-";
-            if (record) {
-              t = record.temperature !== undefined ? record.temperature : record.temp;
-              h = record.humidity !== undefined ? record.humidity : record.hum;
-              w = record.windSpeed !== undefined ? record.windSpeed : (record.wind_speed !== undefined ? record.wind_speed : record.wind);
-              relaySt = record.relayStatus || "-";
-
-              tempArr.push(t !== undefined && t !== "" && t !== null && Number(t) !== -99 ? Number(t) : null);
-              humArr.push(h !== undefined && h !== "" && h !== null && Number(h) !== -99 ? Number(h) : null);
-              windArr.push(w !== undefined && w !== "" && w !== null ? Number(w) : null);
-            } else {
-              tempArr.push(null);
-              humArr.push(null);
-              windArr.push(null);
-            }
-
+            tempArr.push(t); humArr.push(hu); windArr.push(w);
             currentHistoryTableData.push({
               "วันที่/เวลา": timeLabel,
               "โรงเรือน": barnName,
-              "อุณหภูมิ (°C)": t !== undefined && t !== null && t !== "" && Number(t) !== -99 ? Number(t) : "N/A",
-              "ความชื้น (%)": h !== undefined && h !== null && h !== "" && Number(h) !== -99 ? Number(h) : "N/A",
-              "ความเร็วลม (m/s)": w !== undefined && w !== null && w !== "" ? Number(w) : "N/A",
-              "สถานะปั๊ม": relaySt
+              "อุณหภูมิ (°C)": t !== null ? t : "N/A",
+              "ความชื้น (%)": hu !== null ? hu : "N/A",
+              "ความเร็วลม (m/s)": w !== null ? w : "N/A",
+              "สถานะปั๊ม": relay
             });
           }
-
           curr.setDate(curr.getDate() + 1);
         }
 
         const sourceBadge = document.getElementById('historySourceBadge');
         if (sourceBadge) {
-          sourceBadge.innerText = sheetMatchedCount > 0
-            ? `แหล่งข้อมูล: Google Sheet (${sheetMatchedCount} ช่วงเวลา)`
-            : `แหล่งข้อมูล: Firebase History / รอข้อมูลจาก Google Sheet`;
+          sourceBadge.innerText = matchedCount > 0
+            ? `แหล่งข้อมูล: Firebase History (${matchedCount} ช่วงเวลา)`
+            : `แหล่งข้อมูล: Firebase History (ไม่พบข้อมูลในช่วงที่เลือก)`;
         }
 
         historyChartInstance.data.labels = allLabels;
@@ -1101,32 +971,25 @@
         historyChartInstance.data.datasets[1].data = humArr;
         historyChartInstance.data.datasets[2].data = windArr;
         historyChartInstance.update();
-      } catch (error) {
-        console.error("Error loading specific time history:", error);
-      }
+      } catch (error) { console.error("Error loading specific time history:", error); }
     };
 
     window.downloadExcelFile = function() {
       const start = document.getElementById('historyStartDate').value;
       const end = document.getElementById('historyEndDate').value;
-
       if (currentHistoryTableData.length === 0) {
         alert("⚠️ ไม่มีข้อมูลในช่วงเวลาที่เลือก กรุณากดค้นหาก่อนดาวน์โหลด");
         return;
       }
-
       const worksheet = XLSX.utils.json_to_sheet(currentHistoryTableData);
       const workbook = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(workbook, worksheet, "History Data");
-      
-      const fileName = `Smat_Farm_Report_${start}_to_${end}.xlsx`;
-      XLSX.writeFile(workbook, fileName);
+      XLSX.writeFile(workbook, `Smart_Farm_Report_${start}_to_${end}.xlsx`);
       alert("✅ ดาวน์โหลดไฟล์ Excel เรียบร้อยแล้ว!");
     };
 
     window.loadLast7Days = function() {
-      const end = new Date();
-      const start = new Date();
+      const end = new Date(), start = new Date();
       start.setDate(end.getDate() - 6);
       document.getElementById('historyStartDate').value = start.toISOString().split('T')[0];
       document.getElementById('historyEndDate').value = end.toISOString().split('T')[0];
@@ -1134,116 +997,69 @@
     };
 
     window.loadCurrentMonth = function() {
-      const now = new Date();
-      const year = now.getFullYear();
-      const month = String(now.getMonth() + 1).padStart(2, '0');
-      const lastDay = new Date(year, now.getMonth() + 1, 0).getDate();
-      document.getElementById('historyStartDate').value = `${year}-${month}-01`;
-      document.getElementById('historyEndDate').value = `${year}-${month}-${String(lastDay).padStart(2, '0')}`;
+      const now = new Date(), y = now.getFullYear(), m = String(now.getMonth() + 1).padStart(2, '0');
+      const lastDay = new Date(y, now.getMonth() + 1, 0).getDate();
+      document.getElementById('historyStartDate').value = `${y}-${m}-01`;
+      document.getElementById('historyEndDate').value = `${y}-${m}-${String(lastDay).padStart(2, '0')}`;
       loadSpecificTimeHistory();
     };
 
     window.openDetail = function() {
       switchTab('detail');
-
       document.getElementById('detail-title').innerText = barnName;
-      document.getElementById('chart-title').innerText = "กราฟแสดงผล Real-time 24 ชั่วโมง";
-
-      if (latestRealtimeData) {
-        updateDetailView(latestRealtimeData);
-      }
-      refreshTodaySheetAndChart();
     };
 
     function renderDashboard(data) {
       const deviceList = document.getElementById('device-list');
-      const now = new Date();
-      const timeStr = now.toTimeString().split(' ')[0];
-
-      const hasValidTemp = data.temperature !== undefined && Number(data.temperature) !== -99;
-      const isOnline = Boolean(data);
+      const timeStr = new Date().toTimeString().split(' ')[0];
+      const isOnline = isWeatherOnline(data);
+      const parsed = parseRecordValues(data);
 
       const onlineCount = isOnline ? 1 : 0;
       const offlineCount = isOnline ? 0 : 1;
-      let alarmCount = 0;
-      let hasActiveAlarm = false;
-      let alarmMessages = [];
-
-      const tempNum = hasValidTemp ? Number(data.temperature) : null;
-      const humNum = (data.humidity !== undefined && Number(data.humidity) !== -99) ? Number(data.humidity) : null;
-      const rawWind = data.windSpeed !== undefined ? data.windSpeed : (data.wind_speed !== undefined ? data.wind_speed : null);
-      const windNum = rawWind !== null ? Number(rawWind) : null;
+      let alarmCount = 0, hasActiveAlarm = false, alarmMessages = [];
 
       if (isOnline) {
-        if (!hasValidTemp) {
-          alarmCount = 1;
-          hasActiveAlarm = true;
-          alarmMessages.push("เซ็นเซอร์ SHT30 ขัดข้อง");
+        if (parsed.t === null) {
+          alarmCount = 1; hasActiveAlarm = true; alarmMessages.push("เซ็นเซอร์ RS485 ขัดข้อง");
         } else {
-          if (tempNum > currentMaxLimit) {
-            alarmCount = 1;
-            hasActiveAlarm = true;
-            alarmMessages.push(`อุณหภูมิสูงเกินกำหนด (${tempNum.toFixed(1)}°C)`);
-          } else if (tempNum < currentMinLimit) {
-            alarmCount = 1;
-            hasActiveAlarm = true;
-            alarmMessages.push(`อุณหภูมิต่ำกว่ากำหนด (${tempNum.toFixed(1)}°C)`);
-          }
-          if (windNum !== null && windNum <= 0) {
-            alarmCount = 1;
-            hasActiveAlarm = true;
-            alarmMessages.push("พัดลมหยุดทำงาน (0.00 m/s)");
-          }
+          if (parsed.t > currentMaxLimit) { alarmCount = 1; hasActiveAlarm = true; alarmMessages.push(`อุณหภูมิสูงเกินกำหนด (${parsed.t.toFixed(1)}°C)`); }
+          else if (parsed.t < currentMinLimit) { alarmCount = 1; hasActiveAlarm = true; alarmMessages.push(`อุณหภูมิต่ำกว่ากำหนด (${parsed.t.toFixed(1)}°C)`); }
+          if (parsed.w !== null && parsed.w <= 0) { alarmCount = 1; hasActiveAlarm = true; alarmMessages.push("พัดลมหยุดทำงาน (0.00 m/s)"); }
         }
-      } else {
-        alarmCount = 1;
-      }
+      } else { alarmCount = 1; }
 
-      const statusBadge = isOnline 
+      const statusBadge = isOnline
         ? `<span class="text-xs font-medium text-green-500 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-green-500 animate-pulse"></span>Online</span>`
         : `<span class="text-xs font-medium text-red-500 flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-red-500"></span>Offline</span>`;
 
-      const tempValue = tempNum !== null ? tempNum.toFixed(1) : "---";
-      const humValue  = humNum !== null ? humNum.toFixed(1) : "---";
-      const windValue = windNum !== null ? windNum.toFixed(2) : "---";
-      const relayText = data.relayStatus || "OFF (Standby)";
-      const isRelayOn = relayText.includes("ON");
-      const relayBadge = isRelayOn
+      const relayText = parsed.relay || "OFF (Standby)";
+      const relayBadge = relayText.includes("ON")
         ? `<span class="text-[11px] font-bold text-emerald-700 bg-emerald-100 px-2 py-0.5 rounded-full">● ${relayText}</span>`
         : `<span class="text-[11px] font-semibold text-gray-500 bg-gray-100 px-2 py-0.5 rounded-full">${relayText}</span>`;
 
       const displayTime = data.timestamp ? (data.timestamp.split(' ')[1] || timeStr) : timeStr;
 
-      const htmlContent = `
+      deviceList.innerHTML = `
         <div onclick="openDetail()" class="bg-white rounded-2xl p-4 shadow-sm border border-gray-100 cursor-pointer hover:border-slate-300 transition-all">
           <div class="flex justify-between items-center mb-2">
             <span class="font-bold text-gray-800 text-sm">${barnName}</span>
             ${statusBadge}
           </div>
-          
           <div class="grid grid-cols-3 gap-2 py-3 border-y border-gray-100 my-1 text-center">
             <div class="text-left">
               <div class="text-[11px] text-gray-400 mb-1">อุณหภูมิ</div>
-              <div class="text-lg md:text-xl font-extrabold text-gray-800">
-                ${tempValue} <span class="text-xs font-semibold text-gray-500">°C</span>
-              </div>
+              <div class="text-lg md:text-xl font-extrabold text-gray-800">${parsed.t !== null ? parsed.t.toFixed(1) : "---"} <span class="text-xs font-semibold text-gray-500">°C</span></div>
             </div>
-
             <div class="border-l border-gray-100 pl-2 text-left">
               <div class="text-[11px] text-gray-400 mb-1">ความชื้น</div>
-              <div class="text-lg md:text-xl font-extrabold text-gray-800">
-                ${humValue} <span class="text-xs font-semibold text-gray-500">%</span>
-              </div>
+              <div class="text-lg md:text-xl font-extrabold text-gray-800">${parsed.hu !== null ? parsed.hu.toFixed(1) : "---"} <span class="text-xs font-semibold text-gray-500">%</span></div>
             </div>
-
             <div class="border-l border-gray-100 pl-2 text-left">
               <div class="text-[11px] text-gray-400 mb-1">ความเร็วลม</div>
-              <div class="text-lg md:text-xl font-extrabold text-gray-800">
-                ${windValue} <span class="text-xs font-semibold text-gray-500">m/s</span>
-              </div>
+              <div class="text-lg md:text-xl font-extrabold text-gray-800">${parsed.w !== null ? parsed.w.toFixed(2) : "---"} <span class="text-xs font-semibold text-gray-500">m/s</span></div>
             </div>
           </div>
-
           <div class="flex flex-wrap justify-between items-center gap-1.5 text-[11px] pt-1.5">
             <div class="flex items-center gap-1.5 flex-wrap">
               ${relayBadge}
@@ -1258,10 +1074,9 @@
       `;
 
       const banner = document.getElementById('alarm-banner');
-      const bannerText = document.getElementById('alarm-banner-text');
       if (hasActiveAlarm) {
         banner.classList.remove('hidden');
-        bannerText.innerText = "🚨 แจ้งเตือนภัย: " + alarmMessages.join(" | ");
+        document.getElementById('alarm-banner-text').innerText = "🚨 แจ้งเตือนภัย: " + alarmMessages.join(" | ");
         startAlarmSound();
       } else {
         banner.classList.add('hidden');
@@ -1272,9 +1087,8 @@
       document.getElementById('summary-online').innerText = onlineCount;
       document.getElementById('summary-offline').innerText = offlineCount;
       document.getElementById('summary-alarm').innerText = alarmCount;
-      deviceList.innerHTML = htmlContent;
 
-      if (document.getElementById('detail-view').classList.contains('hidden') === false) {
+      if (!document.getElementById('detail-view').classList.contains('hidden')) {
         updateDetailView(data);
       }
     }
@@ -1282,40 +1096,39 @@
     function updateDetailView(data) {
       const now = new Date();
       const timeStr = data.timestamp ? (data.timestamp.split(' ')[1] || now.toTimeString().split(' ')[0]) : now.toTimeString().split(' ')[0];
+      const isOnline = isWeatherOnline(data);
+      const parsed = parseRecordValues(data);
 
-      const hasValidTemp = data.temperature !== undefined && Number(data.temperature) !== -99;
-      const tempValue = hasValidTemp ? Number(data.temperature).toFixed(1) : "---";
-      const humValue  = (data.humidity !== undefined && Number(data.humidity) !== -99) ? Number(data.humidity).toFixed(1) : "---";
-      const rawWind   = data.windSpeed !== undefined ? data.windSpeed : (data.wind_speed !== undefined ? data.wind_speed : null);
-      const windValue = rawWind !== null ? Number(rawWind).toFixed(2) : "---";
-
-      document.getElementById('detail-card-temp').innerText = tempValue;
-      document.getElementById('detail-card-hum').innerText  = humValue;
-      document.getElementById('detail-card-wind').innerText = windValue;
+      document.getElementById('detail-card-temp').innerText = parsed.t !== null ? parsed.t.toFixed(1) : "---";
+      document.getElementById('detail-card-hum').innerText  = parsed.hu !== null ? parsed.hu.toFixed(1) : "---";
+      document.getElementById('detail-card-wind').innerText = parsed.w !== null ? parsed.w.toFixed(2) : "---";
 
       document.getElementById('time-temp').innerText = timeStr;
       document.getElementById('time-hum').innerText  = timeStr;
       document.getElementById('time-wind').innerText = timeStr;
 
-      const relayText = data.relayStatus || "OFF (Standby)";
+      const relayText = parsed.relay || "OFF (Standby)";
       const relayEl = document.getElementById('detail-card-relay');
       relayEl.innerText = relayText;
       relayEl.className = relayText.includes("ON")
         ? "text-xs font-extrabold px-3 py-1 rounded-full bg-emerald-100 text-emerald-700"
         : "text-xs font-extrabold px-3 py-1 rounded-full bg-gray-200 text-gray-700";
 
-      document.getElementById('detail-top-status').className = "bg-emerald-50 text-emerald-600 border border-emerald-200 text-xs px-2.5 py-0.5 rounded-full font-bold";
-      document.getElementById('detail-top-status').innerText = "• Online";
+      const topStatus = document.getElementById('detail-top-status');
+      topStatus.className = isOnline
+        ? "bg-emerald-50 text-emerald-600 border border-emerald-200 text-xs px-2.5 py-0.5 rounded-full font-bold"
+        : "bg-red-50 text-red-600 border border-red-200 text-xs px-2.5 py-0.5 rounded-full font-bold";
+      topStatus.innerText = isOnline ? "• Online" : "• Offline";
     }
 
     window.downloadPDF = function() {
       const container = document.getElementById('pdf-container');
       const opt = {
-        margin:       [4, 4, 4, 4],
-        filename:     `Smat_Farm_Realtime.pdf`,
-        image:        { type: 'jpeg', quality: 0.98 },
-        html2canvas:  { scale: 2, useCORS: true, logging: false },
-        jsPDF:        { unit: 'mm', format: 'a4', orientation: 'landscape' }
+        margin: [4, 4, 4, 4],
+        filename: `Smart_Farm_Realtime.pdf`,
+        image: { type: 'jpeg', quality: 0.98 },
+        html2canvas: { scale: 2, useCORS: true, logging: false },
+        jsPDF: { unit: 'mm', format: 'a4', orientation: 'landscape' }
       };
       document.body.classList.add('rendering-pdf');
       html2pdf().from(container).set(opt).save().then(() => {
